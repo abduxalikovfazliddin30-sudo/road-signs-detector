@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yo‘l Belgilarini Aniqlash — YOLOv8</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: rgba(20, 28, 48, 0.85);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #6366f1;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #1e293b 0%, #0b1020 55%, #070b14 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 18px 48px;
+    }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    header p { color: var(--muted); font-size: 0.98rem; }
+
+    .classes-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .class-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      backdrop-filter: blur(12px);
+    }
+    .dot {
+      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
+    }
+    .class-pill strong { display: block; font-size: 0.9rem; }
+    .class-pill span { color: var(--muted); font-size: 0.78rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+    .panel h2 { font-size: 1.1rem; margin-bottom: 14px; color: #e2e8f0; }
+
+    .dropzone {
+      border: 2px dashed rgba(96, 165, 250, 0.45);
+      border-radius: 16px;
+      padding: 34px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s ease;
+      background: rgba(15, 23, 42, 0.55);
+      margin-bottom: 16px;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: #60a5fa;
+      background: rgba(59, 130, 246, 0.1);
+    }
+    .dropzone p { color: var(--muted); font-size: 0.92rem; margin-top: 8px; }
+    .dropzone strong { color: #93c5fd; }
+
+    .url-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .url-row input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .url-row input:focus { border-color: var(--accent); }
+
+    .btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-full { width: 100%; padding: 13px; font-size: 1rem; }
+
+    .preview-box {
+      width: 100%;
+      min-height: 280px;
+      border-radius: 16px;
+      background: rgba(10, 15, 30, 0.75);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      display: block;
+    }
+    .placeholder { color: var(--muted); font-size: 0.92rem; }
+
+    .alert {
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .alert-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    .alert-ok {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #bbf7d0;
+    }
+    .alert-warn {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      margin-top: 14px;
+      font-weight: 600;
+    }
+    .det-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+    }
+    .det-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .pct-badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+    .bar-bg {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Yo‘l Belgilarini Aniqlash (YOLOv8)</h1>
+      <p>4 ta sinf bo‘yicha o‘qitilgan lokal intellektual aniqlash tizimi</p>
+    </header>
+
+    <div class="classes-bar">
+      <div class="class-pill">
+        <span class="dot" style="background:#ef4444"></span>
+        <div><strong>To‘xtash taqiqlanadi</strong><span>toxtash_taqiqlanadi (3.27)</span></div>
+      </div>
+      <div class="class-pill">
+        <span class="dot" style="background:#22c55e"></span>
+        <div><strong>To‘xtab turish taqiqlanadi</strong><span>toxtab_turish_taqiqlanadi (3.28)</span></div>
+      </div>
+      <div class="class-pill">
+        <span class="dot" style="background:#f59e0b"></span>
+        <div><strong>Piyodalar o‘tish joyi</strong><span>crosswalk (5.19.1)</span></div>
+      </div>
+      <div class="class-pill">
+        <span class="dot" style="background:#38bdf8"></span>
+        <div><strong>Asosiy yo‘l</strong><span>priority (2.1)</span></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2>1. Rasm yuklash</h2>
+        <div id="dropzone" class="dropzone">
+          <div style="font-size:2rem;">📷</div>
+          <strong>Rasmni shu yerga tashlang yoki tanlang</strong>
+          <p>JPG, PNG, WEBP formatlari qo‘llab-quvvatlanadi</p>
+          <input id="fileInput" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div class="url-row">
+          <input id="urlInput" type="url" placeholder="Yoki internetdan rasm havolasini (URL) kiriting..." />
+        </div>
+
+        <button id="analyzeBtn" class="btn btn-full">Belgilarni aniqlash</button>
+      </div>
+
+      <div class="panel">
+        <h2>2. Natija</h2>
+        <div class="preview-box" id="previewBox">
+          <span class="placeholder">Natija bu yerda ko‘rinadi</span>
+        </div>
+
+        <div id="resultArea" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const urlInput = document.getElementById('urlInput');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const previewBox = document.getElementById('previewBox');
+    const resultArea = document.getElementById('resultArea');
+
+    let selectedFile = null;
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        selectedFile = e.dataTransfer.files[0];
+        showLocalPreview(selectedFile);
+      }
+    });
+
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) {
+        selectedFile = fileInput.files[0];
+        showLocalPreview(selectedFile);
+      }
+    });
+
+    function showLocalPreview(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewBox.innerHTML = `<img src="${e.target.result}" alt="Preview" />`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    analyzeBtn.addEventListener('click', async () => {
+      const formData = new FormData();
+      if (selectedFile) {
+        formData.append('file', selectedFile);
+      } else if (urlInput.value.trim()) {
+        formData.append('image_url', urlInput.value.trim());
+      } else {
+        alert('Iltimos, rasm yuklang yoki URL kiriting.');
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = 'Tekshirilmoqda...';
+      resultArea.classList.add('hidden');
+
+      try {
+        const apiBase = window.location.protocol === 'file:' ? 'http://127.0.0.1:5000' : '';
+        const res = await fetch(`${apiBase}/predict`, { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Xatolik yuz berdi');
+        }
+
+        previewBox.innerHTML = `<img src="${data.annotated_image}" alt="Natija" />`;
+
+        let html = '';
+        if (data.status === 'reupload') {
+          html += `
+            <div class="alert alert-danger">
+              <strong style="font-size:1.1rem;">${data.headline}</strong>
+              <p style="margin-top:6px;font-size:0.9rem;">${data.subtext}</p>
+            </div>`;
+        } else {
+          html += `
+            <div class="alert alert-ok">
+              <strong>${data.headline}</strong>
+            </div>`;
+          for (const det of data.detections) {
+            html += `
+              <div class="det-card">
+                <div class="det-top">
+                  <span>${det.class_uz}</span>
+                  <span class="pct-badge">${det.confidence}% o‘xshashlik</span>
+                </div>
+                <div class="bar-bg">
+                  <div class="bar-fill" style="width:${Math.min(100, det.confidence)}%"></div>
+                </div>
+                ${det.cv_note ? `<div style="margin-top:7px;font-size:0.78rem;color:#86efac;">✓ ${det.cv_note}</div>` : ''}
+              </div>`;
+          }
+          if (data.has_unknown_note) {
+            html += `<div class="alert alert-warn">⚠️ ${data.unknown_note}</div>`;
+          }
+        }
+
+        resultArea.innerHTML = html;
+        resultArea.classList.remove('hidden');
+      } catch (err) {
+        const msg = err.message === 'Failed to fetch'
+          ? "Serverga ulanib bo‘lmadi. Terminalda 'python c:\\anti\\app.py' ishlab turganini tekshiring va http://127.0.0.1:5000 manzilidan oching."
+          : err.message;
+        resultArea.innerHTML = `<div class="alert alert-danger">${msg}</div>`;
+        resultArea.classList.remove('hidden');
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = 'Belgilarni aniqlash';
+      }
+    });
+  </script>
+</body>
+</html>
